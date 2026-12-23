@@ -1,7 +1,7 @@
 {
   "name": "stashgram",
   "productName": "Stashgram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Encrypted file storage in your own Telegram Saved Messages",
   "author": "AA ASTEROID INC",
   "private": true,
