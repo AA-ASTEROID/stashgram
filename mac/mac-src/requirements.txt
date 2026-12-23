@@ -1,0 +1,6 @@
+# Rantgram Connect — dependencies
+telethon>=1.36          # Telegram MTProto client
+cryptography>=42.0      # AES-256-GCM
+python-dotenv>=1.0      # .env loading
+fusepy>=3.0.1; sys_platform != 'win32'   # FUSE mounts (Linux/macOS)
+winfsp>=0.4; sys_platform == 'win32'     # Windows FUSE-compat layer (needs WinFsp driver installed)

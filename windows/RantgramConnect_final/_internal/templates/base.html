@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Rantgram Connect{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --bg: #f8f9fa; --surface-1: #ffffff; --text-primary: #212529; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111827; --surface-1: #1f2937; --text-primary: #f9fafb; }
+    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text-primary); }
+    .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--surface-1); border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #111827; font-size: 14px; cursor: pointer; }
+    .btn:hover { border-color: #9ca3af; }
+    .btn.primary { border-color: #3b82f6; color: #fff; background: #3b82f6; }
+    .btn.danger { border-color: #ef4444; color: #fff; background: #ef4444; }
+    .form-control { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; margin: 6px 0; }
+    .alert { padding: 0.75rem; border-radius: 8px; margin: 1rem 0; }
+    .alert.ok { background: #d1e7e2; color: #052e16; border: 1px solid #a3e635; }
+    .alert.err { background: #fecaca; color: #991b1b; border: 1px solid #fca5a5; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { color: #6b7280; font-size: 12px; }
+    .muted { color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert {{ 'ok' if cat == 'success' else 'err' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </div>
+</body>
+</html>

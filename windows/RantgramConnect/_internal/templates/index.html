@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Rantgram Connect{% endblock %}
+{% block body %}
+<h1>Rantgram Connect</h1>
+
+{% if not is_authorized %}
+<p class="muted">You need to <a href="{{ url_for('login') }}">login</a> first.</p>
+{% else %}
+<div>
+  <h2>Upload file</h2>
+  <form method="POST" action="{{ url_for('api_put') }}" enctype="multipart/form-data">
+    <input type="file" name="file" class="form-control" required>
+    <input type="text" name="vpath" class="form-control" placeholder="Virtual path (e.g. /docs/myfile.txt)">
+    <div class="muted">
+      <label>
+        <input type="checkbox" name="auto_signal" {{ 'checked' if bot_token_set else '' }}>
+        Auto-signal bot on each part upload
+      </label>
+    </div>
+    <button type="submit" class="btn primary">Upload to Telegram</button>
+  </form>
+
+  <h2 style="margin-top: 2rem;">Download file</h2>
+  <form method="POST" action="{{ url_for('api_get') }}">
+    <input type="text" name="vpath" class="form-control" placeholder="Virtual path (e.g. /docs/myfile.txt)" required>
+    <input type="text" name="output" class="form-control" placeholder="Local output path (optional)">
+    <button type="submit" class="btn">Download from Telegram</button>
+  </form>
+
+  <h2 style="margin-top: 2rem;">Delete file</h2>
+  <form method="POST" action="{{ url_for('api_rm') }}" onsubmit="return confirm('Delete this file and its Telegram messages?')">
+    <input type="text" name="vpath" class="form-control" placeholder="Virtual path" required>
+    <label class="muted">
+      <input type="checkbox" name="keep_messages"> Keep Telegram messages (only remove from index)
+    </label>
+    <button type="submit" class="btn danger">Delete</button>
+  </form>
+
+  <h2 style="margin-top: 2rem;">Resync index</h2>
+  <p>Rebuild local metadata from Telegram Saved Messages manifests.</p>
+  <form method="POST" action="{{ url_for('api_resync') }}">
+    <button type="submit" class="btn">Resync</button>
+  </form>
+</div>
+
+<div style="margin-top: 3rem;">
+  <h2>Files</h2>
+  {% if files or dirs %}
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Size (bytes)</th><th>Type</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+          <tr>
+            <td><code>{{ f.vpath }}</code></td>
+            <td>{{ f.size }}</td>
+            <td>file</td>
+            <td>
+              <button class="btn tiny" onclick="download('{{ f.vpath }}')">dl</button>
+              <button class="btn tiny danger" onclick="remove('{{ f.vpath }}')">rm</button>
+            </td>
+          </tr>
+        {% endfor %}
+        {% for d in dirs %}
+          <tr>
+            <td><code>{{ d }}</code></td>
+            <td></td>
+            <td>dir</td>
+            <td></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No files tracked. <a href="{{ url_for('api_resync') }}">Resync</a> to recover from Telegram.</p>
+  {% endif %}
+</div>
+
+<div style="margin-top: 3rem;">
+  <h2>Drive operations</h2>
+  <div class="muted">Mount exposes your Rantgram as a native drive/folder.</div>
+  <form method="POST" action="{{ url_for('api_mount') }}">
+    <input type="hidden" name="mount_point" value="">
+    <button type="submit" class="btn">Mount drive</button>
+  </form>
+  <form method="POST" action="{{ url_for('api_unmount') }}" style="margin-top: 8px;">
+    <button type="submit" class="btn">Unmount drive</button>
+  </form>
+</div>
+{% endif %}
+
+<script>
+function download(vpath) {
+  if (!confirm(`Download ${vpath}?`)) return;
+  fetch('/ls', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({vpath})})
+    .then(r => r.json())
+    .then(d => window.location = '/get?vpath=' + encodeURIComponent(vpath) + '&output=' + prompt('Save as filename?', d.files[0]?.name || 'file'))
+    .catch(e => alert('Error: ' + e));
+}
+function remove(vpath) {
+  if (!confirm(`Delete ${vpath}?`)) return;
+  fetch('/rm', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({vpath})})
+    .then(() => location.reload());
+}
+</script>
+{% endblock %}
