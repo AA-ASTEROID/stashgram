@@ -25,8 +25,24 @@ const t0 = Date.now()
 const step = (s) => console.log(`ok ${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`)
 
 try {
+  // First run without an account: welcome and Telegram instructions. Nothing here contacts Telegram.
+  let { app, page, shot } = await launch('fresh', { STASHGRAM_FAKE_CLOUD: '' })
+  await page.getByRole('heading', { name: 'Welcome to Stashgram' }).waitFor()
+  await shot('0-welcome')
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'my.telegram.org' }).waitFor()
+  await shot('0-connect')
+  await page.getByLabel('API ID').fill('abc')
+  await page.getByLabel('API hash').fill('abc')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByText('The API ID is a number').waitFor()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('button', { name: 'Get started' }).waitFor()
+  await app.close()
+  step('welcome and setup instructions')
+
   // First computer: create a key
-  let { app, page, shot } = await launch('pc1', { STASHGRAM_FAKE_DELAY: '25' })
+  ;({ app, page, shot } = await launch('pc1', { STASHGRAM_FAKE_DELAY: '25' }))
   await page.getByRole('button', { name: 'Create my key' }).click()
   await page.getByTestId('recovery-key').locator('span').nth(13).waitFor()
   const key = (await page.getByTestId('recovery-key').locator('span').allTextContents()).filter(Boolean).join('-')
@@ -34,6 +50,14 @@ try {
   await shot('1-recovery')
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Open my drive' }).click()
+  await page.getByRole('dialog', { name: 'Add your files' }).waitFor()
+  await shot('1-guide')
+  for (const t of ['Get them back', 'Open them like a normal drive', 'Keep your files safe']) {
+    await page.getByRole('button', { name: 'Next' }).click()
+    await page.getByRole('dialog', { name: t }).waitFor()
+  }
+  await page.getByRole('button', { name: 'Start using Stashgram' }).click()
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
   await page.getByText('Drop files here to stash them').waitFor()
   await shot('2-empty')
   step('vault created')
@@ -100,6 +124,9 @@ try {
 
   await page.getByRole('button', { name: 'Settings' }).click()
   await shot('6-settings')
+  await page.getByRole('button', { name: 'Help' }).click()
+  await page.getByRole('heading', { name: 'Use another computer' }).waitFor()
+  await shot('6-help')
   await page.getByRole('button', { name: 'Drive', exact: true }).click()
   await page.getByRole('button', { name: 'Connect drive' }).click()
   const where = page.getByText(/^Connected at/)
@@ -125,6 +152,7 @@ try {
   // Restart keeps everything
   ;({ app, page, shot } = await launch('pc1'))
   await page.getByRole('button', { name: 'Holiday' }).waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0, 'the guide shows only once')
   await page.emulateMedia({ colorScheme: 'dark' })
   await shot('8-dark')
   await page.emulateMedia({ colorScheme: 'light' })
@@ -141,6 +169,8 @@ try {
   await page.getByText('has a typo').waitFor()
   await page.getByLabel('Recovery key').fill(key.toLowerCase())
   await page.getByRole('button', { name: 'Open my files' }).click()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'Holiday' }).waitFor()
   await app.close()
   step('second computer restored from the recovery key')

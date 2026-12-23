@@ -34,6 +34,7 @@ export interface AppState {
   /** Encrypted files found in the account that need the recovery key. */
   existingVault: boolean
   recoverySaved: boolean
+  guideSeen: boolean
   drive: { mounted: boolean; location: string | null; busy: boolean }
   bot: { configured: boolean; enabled: boolean; chatId: string }
 }
@@ -55,6 +56,7 @@ export interface Api {
   copyRecoveryKey(): Promise<void>
   saveRecoveryKey(): Promise<boolean>
   confirmRecoverySaved(): Promise<void>
+  finishGuide(): Promise<void>
   pickUpload(folder: string, kind: 'files' | 'folder'): Promise<void>
   uploadPaths(paths: string[], folder: string): Promise<void>
   download(fileIds: string[], folders: string[]): Promise<void>
@@ -84,7 +86,7 @@ export interface Bridge {
 export const API_METHODS: (keyof Api)[] = [
   'getState', 'getTransfers', 'saveApiKeys', 'resetApiKeys', 'sendCode', 'submitCode', 'submitPassword',
   'retryConnection', 'createVault', 'restoreVault', 'getRecoveryKey', 'copyRecoveryKey', 'saveRecoveryKey',
-  'confirmRecoverySaved', 'pickUpload', 'uploadPaths', 'download', 'remove', 'move', 'createFolder', 'sync',
+  'confirmRecoverySaved', 'finishGuide', 'pickUpload', 'uploadPaths', 'download', 'remove', 'move', 'createFolder', 'sync',
   'cancelTransfer', 'retryTransfer', 'clearTransfers', 'revealTransfer', 'mountDrive', 'unmountDrive', 'openDrive',
   'saveBot', 'logout', 'openTelegramApiPage',
 ]

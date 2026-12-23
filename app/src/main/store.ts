@@ -8,6 +8,7 @@ interface Secrets {
   accountId?: number
   masterKey?: string
   recoverySaved?: boolean
+  guideSeen?: boolean
   botToken?: string
   botChatId?: string
   botEnabled?: boolean

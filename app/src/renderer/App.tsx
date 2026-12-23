@@ -1,14 +1,15 @@
-import { Folder, HardDrive, RefreshCw, Settings as Cog } from 'lucide-react'
+import { CircleHelp, Folder, HardDrive, RefreshCw, Settings as Cog } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { AppState, Transfer } from '../shared/types'
 import { Files } from './Files'
+import { FirstGuide, HelpView } from './Guide'
 import { KINDS, kindOf } from './kinds'
 import { api, formatSize, ToastHost, useToast } from './lib'
 import { Onboarding, RecoveryKey } from './Onboarding'
 import { DriveView, SettingsView } from './Settings'
 import { Transfers } from './Transfers'
 
-export type View = 'files' | 'drive' | 'settings'
+export type View = 'files' | 'drive' | 'settings' | 'help'
 
 /** Two files tucked into a pocket. Keep in step with build/icon.svg. */
 export function Mark({ size = 26, boxed = false }: { size?: number; boxed?: boolean }) {
@@ -32,6 +33,7 @@ function Shell({ state, transfers }: { state: AppState; transfers: Transfer[] })
     { id: 'files' as const, label: 'Files', icon: Folder },
     { id: 'drive' as const, label: 'Drive', icon: HardDrive },
     { id: 'settings' as const, label: 'Settings', icon: Cog },
+    { id: 'help' as const, label: 'Help', icon: CircleHelp },
   ]
   const sync = () => api.sync().then(
     (r) => toast(r.unreadable ? `${r.files} files found. ${r.unreadable} could not be opened with your key.` : `Up to date. ${r.files} ${r.files === 1 ? 'file' : 'files'}.`, r.unreadable > 0),
@@ -64,8 +66,10 @@ function Shell({ state, transfers }: { state: AppState; transfers: Transfer[] })
         {view === 'files' && <Files state={state} />}
         {view === 'drive' && <DriveView state={state} />}
         {view === 'settings' && <SettingsView state={state} />}
+        {view === 'help' && <HelpView state={state} />}
         <Transfers list={transfers} />
       </main>
+      {!state.guideSeen && <FirstGuide state={state} />}
     </div>
   )
 }

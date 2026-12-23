@@ -6,6 +6,8 @@ Made by AA ASTEROID INC.
 
 ## Set up
 
+Stashgram walks you through these steps the first time you open it. A short guide follows, and the Help page has it again later.
+
 1. Install and open Stashgram.
 2. Get a free API ID and hash from https://my.telegram.org (API development tools) and enter them.
 3. Sign in with your phone number and the code Telegram sends you.

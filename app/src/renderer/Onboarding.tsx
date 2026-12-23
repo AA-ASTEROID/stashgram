@@ -22,23 +22,46 @@ function Frame({ step, title, children }: { step: number; title: string; childre
 
 const Err = ({ text }: { text: string | null }) => (text ? <p className="error" role="alert">{text}</p> : null)
 
-function Keys() {
+function Welcome({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="onboard">
+      <section>
+        <Mark size={60} boxed />
+        <h1>Welcome to Stashgram</h1>
+        <p>Store files in your own Telegram account. They are encrypted on this computer, then kept in your Saved Messages.</p>
+        <h2>Setting up takes three steps</h2>
+        <ol className="howto">
+          <li><b>Connect.</b> Get a free API ID from Telegram. We show you how.</li>
+          <li><b>Sign in.</b> Use your phone number and the code Telegram sends you.</li>
+          <li><b>Protect.</b> Create your encryption key and save a copy of it.</li>
+        </ol>
+        <p>You need a Telegram account and your phone nearby.</p>
+        <button className="primary" autoFocus onClick={onStart}>Get started</button>
+        <p className="muted">Made by AA ASTEROID INC</p>
+      </section>
+    </div>
+  )
+}
+
+function Keys({ onBack }: { onBack: () => void }) {
   const { busy, error, run } = useAction()
   const [id, setId] = useState('')
   const [hash, setHash] = useState('')
   return (
-    <Frame step={0} title="Stash anything in your own Telegram">
-      <p>Files are encrypted on this computer, then kept in your Saved Messages. To connect, Telegram asks you for a personal API ID. It is free and you do this once.</p>
+    <Frame step={0} title="Connect to Telegram">
+      <p>Telegram asks each person for their own API ID. It is free and you do this once.</p>
       <ol className="howto">
-        <li>Open <button type="button" className="link" onClick={() => void api.openTelegramApiPage()}>my.telegram.org</button> and sign in with your phone number.</li>
-        <li>Choose <b>API development tools</b> and create an app. Any name works.</li>
-        <li>Copy the two values here.</li>
+        <li>Open <button type="button" className="link" onClick={() => void api.openTelegramApiPage()}>my.telegram.org</button> and enter your phone number. The code arrives as a message in your Telegram app.</li>
+        <li>Choose <b>API development tools</b> if you see a menu.</li>
+        <li>Fill in <b>App title</b> and <b>Short name</b> with any name, such as mystash. Choose <b>Desktop</b>, then create the app.</li>
+        <li>Copy <b>api_id</b> and <b>api_hash</b> from that page into the boxes below.</li>
       </ol>
       <form onSubmit={(e) => { e.preventDefault(); void run(() => api.saveApiKeys(id, hash)) }}>
         <label>API ID<input value={id} onChange={(e) => setId(e.target.value)} inputMode="numeric" autoFocus required /></label>
         <label>API hash<input value={hash} onChange={(e) => setHash(e.target.value)} autoComplete="off" required /></label>
         <Err text={error} />
-        <button className="primary" disabled={busy}>Continue</button>
+        <div className="row"><button className="primary" disabled={busy}>Continue</button><button type="button" disabled={busy} onClick={onBack}>Back</button></div>
+        <p className="muted">These are saved in this computer's secure store. Do not share your API hash.</p>
       </form>
     </Frame>
   )
@@ -142,7 +165,8 @@ export function RecoveryKey() {
 }
 
 export function Onboarding({ state }: { state: AppState }) {
-  if (state.phase === 'setup') return <Keys />
+  const [started, setStarted] = useState(state.phase !== 'setup')
+  if (state.phase === 'setup') return started ? <Keys onBack={() => setStarted(false)} /> : <Welcome onStart={() => setStarted(true)} />
   if (state.phase === 'login') return <Login />
   return <Vault existing={state.existingVault} />
 }

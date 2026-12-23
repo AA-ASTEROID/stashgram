@@ -45,6 +45,7 @@ function snapshot(): AppState {
     offline,
     existingVault,
     recoverySaved: store.get('recoverySaved') ?? false,
+    guideSeen: store.get('guideSeen') ?? false,
     drive: { mounted: !!drive.location, location: drive.location, busy: driveBusy },
     bot: { configured: !!store.get('botToken'), enabled: store.get('botEnabled') ?? false, chatId: store.get('botChatId') ?? '' },
   }
@@ -264,6 +265,10 @@ const api: Api = {
   },
   async confirmRecoverySaved() {
     await store.set({ recoverySaved: true })
+    pushState()
+  },
+  async finishGuide() {
+    await store.set({ guideSeen: true })
     pushState()
   },
 
