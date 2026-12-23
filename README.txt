@@ -9,4 +9,4 @@ Mac (Intel):          app\release\Stashgram-1.0.1-mac-intel.zip
 
 Setup steps and first launch help: app\README.md
 
-The "mac" and "windows" folders and README-old.txt are the old Rantgram Connect. Stashgram does not use them.
+README-old.txt describes the old Rantgram Connect app, which has been removed.

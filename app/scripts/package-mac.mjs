@@ -1,10 +1,17 @@
 // Builds the macOS apps on Windows. macOS signing tools are not available here, so on a Mac prefer `npm run dist:mac`.
-import { packager } from '@electron/packager'
 import { createWriteStream, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, closeSync, rmSync, writeFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { userInfo } from 'node:os'
 import path from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import yazl from 'yazl'
+
+const adapter = new URL('./plist-default.mjs', import.meta.url).href
+registerHooks({
+  resolve: (name, context, next) =>
+    name === 'plist' && /@electron\/(packager|universal)\//.test(context.parentURL ?? '') ? { url: adapter, shortCircuit: true } : next(name, context),
+})
+const { packager } = await import('@electron/packager')
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 const MACHO = new Set(['cffaedfe', 'cafebabe', 'cefaedfe'])
