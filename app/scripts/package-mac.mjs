@@ -17,7 +17,7 @@ const isProgram = (f) => {
 const keep = /^\/(package\.json|out(\/.*)?)?$/
 const dirs = await packager({
   dir: '.', out: 'release/mac-work', overwrite: true, platform: 'darwin', arch: ['x64', 'arm64'], asar: true, prune: false,
-  name: 'Stashgram', appBundleId: 'com.stashgram.app', icon: 'build/icon.icns', appCategoryType: 'public.app-category.productivity',
+  name: 'Stashgram', appBundleId: 'com.stashgram.app', appCopyright: 'Copyright © 2026 AA ASTEROID INC', icon: 'build/icon.icns', appCategoryType: 'public.app-category.productivity',
   ignore: (p) => p !== '' && !keep.test(p.replaceAll('\\', '/')),
 })
 mkdirSync('release', { recursive: true })

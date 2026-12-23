@@ -3,7 +3,7 @@
   "productName": "Stashgram",
   "version": "1.0.0",
   "description": "Encrypted file storage in your own Telegram Saved Messages",
-  "author": "Stashgram",
+  "author": "AA ASTEROID INC",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
@@ -40,6 +40,7 @@
   "build": {
     "appId": "com.stashgram.app",
     "productName": "Stashgram",
+    "copyright": "Copyright © 2026 AA ASTEROID INC",
     "directories": {
       "output": "release",
       "buildResources": "build"

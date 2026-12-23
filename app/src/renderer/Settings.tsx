@@ -60,7 +60,11 @@ export function SettingsView({ state }: { state: AppState }) {
         {out.error && <p className="error" role="alert">{out.error}</p>}
         <button className="danger" disabled={out.busy} onClick={() => void out.run(api.logout)}>Sign out</button>
       </section>
-      <p className="muted">Stashgram {state.version}</p>
+      <section>
+        <h2>About</h2>
+        <p>Stashgram {state.version}. Encrypted file storage in your own Telegram Saved Messages.</p>
+        <p>Made by AA ASTEROID INC.</p>
+      </section>
     </div>
   )
 }

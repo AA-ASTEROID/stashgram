@@ -2,6 +2,8 @@
 
 Encrypted file storage in your own Telegram Saved Messages, for Windows and macOS.
 
+Made by AA ASTEROID INC.
+
 ## Set up
 
 1. Install and open Stashgram.
