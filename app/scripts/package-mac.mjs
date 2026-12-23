@@ -1,6 +1,7 @@
 // Builds the macOS apps on Windows. macOS signing tools are not available here, so on a Mac prefer `npm run dist:mac`.
 import { packager } from '@electron/packager'
-import { createWriteStream, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, closeSync, rmSync } from 'node:fs'
+import { createWriteStream, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, readSync, closeSync, rmSync, writeFileSync } from 'node:fs'
+import { userInfo } from 'node:os'
 import path from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import yazl from 'yazl'
@@ -20,6 +21,13 @@ const dirs = await packager({
   name: 'Stashgram', appBundleId: 'com.stashgram.app', appCopyright: 'Copyright © 2026 AA ASTEROID INC', icon: 'build/icon.icns', appCategoryType: 'public.app-category.productivity',
   ignore: (p) => p !== '' && !keep.test(p.replaceAll('\\', '/')),
 })
+// On Windows the packager records the full path of its temporary folder, which includes the user name. Store the real location instead.
+for (const dir of dirs) {
+  const file = path.join(dir, 'Stashgram.app/Contents/Info.plist')
+  const text = readFileSync(file, 'utf8').replace(/<key>[^<]*[\\/]Resources[\\/]app\.asar<\/key>/, '<key>Resources/app.asar</key>')
+  if (!text.includes('<key>Resources/app.asar</key>') || text.includes(`\\${userInfo().username}\\`) || /[A-Z]:\\/.test(text)) throw new Error('Info.plist still contains a path from this computer')
+  writeFileSync(file, text)
+}
 mkdirSync('release', { recursive: true })
 await Promise.all(dirs.map(async (dir) => {
   const zip = new yazl.ZipFile()

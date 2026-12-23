@@ -59,7 +59,7 @@ from rantgram.mount import mount as _mount, unmount as _unmount
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("RANTGRAM_SECRET_KEY", "dev-secret-change-me")
+app.secret_key = os.getenv("RANTGRAM_SECRET_KEY") or os.urandom(32)
 log = logging.getLogger("rantgram.flask")
 
 # ── Ensure DB schema ──────────────────────────────────────────
@@ -205,7 +205,7 @@ def api_unmount():
 
 
 # ── Server start ──────────────────────────────────────────────
-def run(host="0.0.0.0", port=5000, debug=False):
+def run(host="127.0.0.1", port=5000, debug=False):
     log.setLevel(getattr(logging, LOG_LEVEL, "INFO"))
     app.run(host=host, port=port, debug=debug)
 
